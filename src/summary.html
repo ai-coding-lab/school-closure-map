@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>学校消失マップ — Summary</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0a0a; color: #ddd; font-family: 'Helvetica Neue', Arial, sans-serif; padding: 24px; }
+  h1 { font-size: 24px; color: #00d4ff; text-shadow: 0 0 8px #00d4ff; margin-bottom: 4px; }
+  .note { font-size: 12px; color: #888; margin-bottom: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #111; color: #00d4ff; padding: 8px; text-align: left; border-bottom: 1px solid #333; }
+  td { padding: 6px 8px; border-bottom: 1px solid #1a1a1a; }
+  .risk-high { color: #ff3030; }
+  .risk-mid  { color: #ffaa00; }
+  .risk-low  { color: #00d4ff; }
+  .badge { font-size: 10px; background: #1a1a1a; border: 1px solid #333; padding: 2px 6px; border-radius: 4px; color: #888; }
+</style>
+</head>
+<body>
+<h1>学校消失マップ 2025→2050</h1>
+<p class="note">
+  ⚠ このページは補助・確認用です。動画冒頭素材には使用しません。<br>
+  データ: MEXT 学校基本調査(参考値)+ 社人研 将来推計人口(推計)を組み合わせた <strong>サンプルデータ</strong>。
+  閉校の断定ではなく、条件付き推計として扱ってください。
+</p>
+<table>
+  <thead>
+    <tr>
+      <th>都道府県</th>
+      <th>2025 学校数(推計)</th>
+      <th>2050 学校数(推計)</th>
+      <th>減少率(推計)</th>
+      <th>閉校リスク</th>
+    </tr>
+  </thead>
+  <tbody id="tableBody"></tbody>
+</table>
+<script src="data.js"></script>
+<script>
+const data25 = generateYearlyData(2025);
+const data50 = generateYearlyData(2050);
+const sorted = [...PREFECTURES].sort((a, b) => {
+  return data50[a.code].schoolDeclineRate - data50[b.code].schoolDeclineRate;
+});
+const tbody = document.getElementById('tableBody');
+for (const pref of sorted) {
+  const d25 = data25[pref.code];
+  const d50 = data50[pref.code];
+  const rate = ((d50.schools / d25.schools - 1) * 100).toFixed(1);
+  const risk = d50.riskScore;
+  const riskClass = risk > 0.5 ? 'risk-high' : risk > 0.3 ? 'risk-mid' : 'risk-low';
+  const riskLabel = risk > 0.5 ? '高リスク' : risk > 0.3 ? '中リスク' : '低リスク';
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${pref.name}</td>
+    <td>${d25.schools.toLocaleString()}</td>
+    <td>${d50.schools.toLocaleString()}</td>
+    <td class="${riskClass}">${rate}%</td>
+    <td class="${riskClass}">${riskLabel} <span class="badge">推計</span></td>
+  `;
+  tbody.appendChild(tr);
+}
+</script>
+</body>
+</html>
